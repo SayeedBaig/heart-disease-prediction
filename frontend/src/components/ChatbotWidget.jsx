@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, MessageCircle, Send, X } from "lucide-react";
+import { Bot, MessageCircle, Send, X, Sparkles, RotateCcw } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import { requireApiBaseUrl } from "../services/apiConfig";
 
 // Read the last prediction result from localStorage so the chatbot can
@@ -65,20 +66,28 @@ export default function ChatbotWidget({ mode = "patient" }) {
     return () => window.removeEventListener("open-chatbot", handleOpen);
   }, []);
 
-  const handleSend = async () => {
-    const question = input.trim();
+  const quickPrompts = mode === "doctor"
+    ? [
+        "Summarize ACC/AHA primary prevention",
+        "ECG findings for ST-T abnormalities",
+        "Guidelines for reduced ejection fraction",
+      ]
+    : [
+        "What is cardiovascular disease?",
+        "What are key heart risk factors?",
+        "How does CardioAI assess risk?",
+      ];
+
+  const handleSend = async (customText = null) => {
+    const question = (customText || input).trim();
     if (!question || isLoading) return;
 
     const userMessage = { id: Date.now(), sender: "user", text: question };
     setMessages((prev) => [...prev, userMessage]);
-    setInput("");
+    if (!customText) setInput("");
     setIsLoading(true);
 
-    // Akash — build the request body per mode. Patient mode adds session_id
-    // for conversation memory; doctor mode sends the case context fields
-    // the backend's history_context_builder.py expects.
     const context = getPredictionContext();
-    // /rag/ask accepts: { question, context?: { risk_level, risk_percentage, ecg_class, ef_value } }
     const body = {
       question,
       context: {
@@ -117,7 +126,7 @@ export default function ChatbotWidget({ mode = "patient" }) {
       const errorMessage = {
         id: Date.now() + 1,
         sender: "ai",
-        text: "Sorry, I couldn't reach the AI Assistant right now. Please try again.",
+        text: "Sorry, I couldn't reach the AI Assistant right now. Please verify backend connectivity and try again.",
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
@@ -134,35 +143,76 @@ export default function ChatbotWidget({ mode = "patient" }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="cardio-card mb-3 w-[min(360px,calc(100vw-2rem))] h-[min(480px,calc(100vh-6rem))] flex flex-col overflow-hidden shadow-2xl border border-[var(--border-color)] rounded-2xl"
+            className="cardio-card mb-3 w-[min(420px,calc(100vw-2rem))] h-[min(540px,calc(100vh-5rem))] flex flex-col overflow-hidden shadow-2xl border border-[var(--border-color)] rounded-2xl bg-[var(--card-bg)]"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-color)] bg-[var(--card-bg)]">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-[var(--accent-melanzane-light)] text-[var(--accent-melanzane)] flex items-center justify-center">
                   <Bot size={18} />
                 </div>
-                <span className="text-sm font-bold text-[var(--text-primary)]">
-                  {headerTitle}
-                </span>
+                <div>
+                  <div className="text-xs font-bold text-[var(--text-primary)]">
+                    {headerTitle}
+                  </div>
+                  <div className="text-[10px] text-[var(--text-muted)] flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+                    Grounded in Clinical Guidelines
+                  </div>
+                </div>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-                aria-label="Close chat"
-              >
-                <X size={18} />
-              </button>
+              <div className="flex items-center gap-1">
+                {messages.length > 0 && (
+                  <button
+                    onClick={() => setMessages([])}
+                    title="Clear chat"
+                    className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-secondary)]"
+                    aria-label="Clear chat"
+                  >
+                    <RotateCcw size={14} />
+                  </button>
+                )}
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-secondary)]"
+                  aria-label="Close chat"
+                >
+                  <X size={18} />
+                </button>
+              </div>
             </div>
 
             {/* Messages */}
-            <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
+            <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3.5">
               {messages.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center px-2">
-                  <Bot size={28} className="text-[var(--accent-melanzane)] mb-2" />
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    Ask about {mode === "doctor" ? "this case, guidelines, or visit history" : "your results, food, or heart health"}.
+                <div className="h-full flex flex-col items-center justify-center text-center px-3 py-4">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--accent-melanzane-light)] text-[var(--accent-melanzane)] flex items-center justify-center mb-3">
+                    <Sparkles size={24} />
+                  </div>
+                  <h4 className="text-xs font-bold text-[var(--text-primary)] mb-1">
+                    Welcome to CardioAI Assistant
+                  </h4>
+                  <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed mb-4 max-w-[280px]">
+                    {mode === "doctor"
+                      ? "Query ACC/AHA prevention guidelines, patient history, and diagnostic criteria."
+                      : "Ask questions regarding heart health, cardiovascular risk metrics, or how the platform works."}
                   </p>
+
+                  <div className="w-full space-y-1.5">
+                    <div className="text-[10px] font-semibold text-[var(--text-muted)] uppercase tracking-wider text-left pl-1">
+                      Suggested Questions
+                    </div>
+                    {quickPrompts.map((prompt, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => handleSend(prompt)}
+                        className="w-full text-left text-[11px] px-3 py-2 rounded-xl bg-[var(--bg-secondary)] hover:bg-[var(--card-hover)] border border-[var(--border-color)] text-[var(--text-primary)] transition-colors flex items-center justify-between group"
+                      >
+                        <span className="truncate">{prompt}</span>
+                        <Send size={11} className="text-[var(--text-muted)] group-hover:text-[var(--accent-melanzane)] transition-colors" />
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 messages.map((msg) => (
@@ -171,21 +221,60 @@ export default function ChatbotWidget({ mode = "patient" }) {
                     className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[80%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${
+                      className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                         msg.sender === "user"
-                          ? "bg-[var(--accent-melanzane)] text-white rounded-br-none"
-                          : "bg-[var(--bg-secondary)] text-[var(--text-primary)] border border-[var(--border-color)] rounded-bl-none"
+                          ? "bg-[var(--accent-melanzane)] text-white rounded-br-none whitespace-pre-wrap shadow-sm"
+                          : "bg-[var(--bg-secondary)] text-[var(--text-primary)] border border-[var(--border-color)] rounded-bl-none shadow-sm"
                       }`}
                     >
-                      {msg.text}
+                      {msg.sender === "user" ? (
+                        msg.text
+                      ) : (
+                        <div className="prose prose-xs max-w-none text-xs space-y-2 leading-relaxed">
+                          <ReactMarkdown
+                            components={{
+                              p: ({ children }) => (
+                                <p className="mb-2 last:mb-0 text-[var(--text-primary)] leading-relaxed">
+                                  {children}
+                                </p>
+                              ),
+                              strong: ({ children }) => (
+                                <strong className="font-bold text-[var(--text-primary)]">
+                                  {children}
+                                </strong>
+                              ),
+                              ul: ({ children }) => (
+                                <ul className="list-disc list-outside pl-4 space-y-1 mb-2 last:mb-0 text-[var(--text-primary)]">
+                                  {children}
+                                </ul>
+                              ),
+                              ol: ({ children }) => (
+                                <ol className="list-decimal list-outside pl-4 space-y-1 mb-2 last:mb-0 text-[var(--text-primary)]">
+                                  {children}
+                                </ol>
+                              ),
+                              li: ({ children }) => (
+                                <li className="text-[var(--text-primary)] leading-normal">
+                                  {children}
+                                </li>
+                              ),
+                            }}
+                          >
+                            {msg.text}
+                          </ReactMarkdown>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))
               )}
               {isLoading && (
                 <div className="flex justify-start">
-                  <div className="rounded-2xl px-3 py-2 text-xs bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]">
-                    Thinking…
+                  <div className="rounded-2xl px-3.5 py-2.5 text-xs bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-bl-none flex items-center gap-1.5 shadow-sm text-[var(--text-secondary)]">
+                    <span className="text-[11px] font-medium mr-1">Analyzing guidelines</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-melanzane)] animate-bounce [animation-delay:-0.3s]"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-melanzane)] animate-bounce [animation-delay:-0.15s]"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-melanzane)] animate-bounce"></span>
                   </div>
                 </div>
               )}
@@ -201,13 +290,13 @@ export default function ChatbotWidget({ mode = "patient" }) {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") handleSend();
                   }}
-                  placeholder="Type a message..."
+                  placeholder="Ask a heart health question..."
                   className="cardio-input text-xs flex-1"
                   disabled={isLoading}
                 />
                 <button
-                  onClick={handleSend}
-                  disabled={input.trim().length < 3 || isLoading}
+                  onClick={() => handleSend()}
+                  disabled={input.trim().length < 2 || isLoading}
                   className="btn-primary text-xs p-2.5 rounded-xl disabled:opacity-50"
                   aria-label="Send"
                 >

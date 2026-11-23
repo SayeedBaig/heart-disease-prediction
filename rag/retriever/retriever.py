@@ -82,10 +82,17 @@ class RAGRetriever:
 
     def __init__(self):
         print("Initializing RAG Retriever...")
-        self.model = SentenceTransformer(
-            EMBEDDING_MODEL,
-            revision=EMBEDDING_MODEL_REVISION,
-        )
+        try:
+            self.model = SentenceTransformer(
+                EMBEDDING_MODEL,
+                revision=EMBEDDING_MODEL_REVISION,
+                local_files_only=True,
+            )
+        except Exception:
+            self.model = SentenceTransformer(
+                EMBEDDING_MODEL,
+                revision=EMBEDDING_MODEL_REVISION,
+            )
 
         index_path = VECTOR_STORE_DIR / "index.faiss"
         metadata_path = VECTOR_STORE_DIR / "metadata.pkl"

@@ -20,7 +20,7 @@ load_dotenv(override=True)
 # ── Configuration ─────────────────────────────────────────────────────────────
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
-GROQ_MODEL="openai/gpt-oss-120b"
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 MAX_TOKENS = 1000
 
 
@@ -180,10 +180,13 @@ INSTRUCTIONS:
 6. If the question is completely outside health, cardiology, or medicine, politely clarify that you specialize only in cardiovascular health and the CardioAI platform.
 7. Do not prescribe specific pharmaceutical drug dosages or provide unverified medical diagnoses.
 
-STYLE:
-- Clear, empathetic, patient-friendly plain text.
-- Keep answers concise and direct (under 200 words).
-- No JSON formatting."""
+STYLE & FORMATTING:
+- Structure the response with clean Markdown: use distinct paragraphs separated by blank lines.
+- Use bold text for key clinical terms, risk factors, or platform features (e.g. **Cardiovascular Disease**, **High Blood Pressure**, **Echocardiography**).
+- When detailing symptoms, causes, or advice, format them as clean bullet points (- or •) with a bold leading topic for each bullet.
+- Ensure the language is empathetic, highly readable, well-spaced, and accessible to patients.
+- Keep the overall response focused and under 200 words.
+- Never output raw JSON or code blocks."""
 
     return prompt
 
