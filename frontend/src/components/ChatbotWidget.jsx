@@ -103,16 +103,26 @@ export default function ChatbotWidget({ mode = "patient" }) {
       const headers = { "Content-Type": "application/json" };
       if (token) headers.Authorization = `Bearer ${token}`;
 
-      const res = await fetch(`${requireApiBaseUrl()}${endpoint}`, {
+      let res = await fetch(`${requireApiBaseUrl()}${endpoint}`, {
         method: "POST",
         headers,
         body: JSON.stringify(body),
       });
 
+      // If token expired or invalid, retry unauthenticated for public general questions
+      if (res.status === 401 && token) {
+        localStorage.removeItem(mode === "doctor" ? "doctor_token" : "access_token");
+        res = await fetch(`${requireApiBaseUrl()}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      }
+
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(data?.detail || "Request failed");
+        throw new Error(data?.detail || `Server responded with status ${res.status}`);
       }
 
       const aiMessage = {
@@ -123,10 +133,14 @@ export default function ChatbotWidget({ mode = "patient" }) {
       setMessages((prev) => [...prev, aiMessage]);
     } catch (err) {
       console.error("ChatbotWidget error:", err);
+      const isConnectionError = err.message?.includes("fetch") || err.name === "TypeError";
+      const messageText = isConnectionError
+        ? "Unable to reach the CardioAI backend at http://localhost:8000. Please ensure the backend server is running (`uvicorn api.main:app --reload`)."
+        : (err.message || "Sorry, an unexpected error occurred. Please try again.");
       const errorMessage = {
         id: Date.now() + 1,
         sender: "ai",
-        text: "Sorry, I couldn't reach the AI Assistant right now. Please verify backend connectivity and try again.",
+        text: messageText,
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {

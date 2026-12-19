@@ -1,0 +1,977 @@
+{
+  "timestamp": "2026-11-25T08:08:21.642467",
+  "base_url": "http://127.0.0.1:8000",
+  "sections": {
+    "1_imports": {
+      "echo_module.agent.echo_agent": "SUCCESS",
+      "ecg_module.agent.ecg_agent": "SUCCESS",
+      "clinical_module.agent.clinical_agent": "SUCCESS",
+      "fusion_module.models.fusion_model": "SUCCESS",
+      "fusion_module.rag.rules_engine": "SUCCESS",
+      "api.repositories.prediction_repository": "SUCCESS",
+      "api.schemas.response": "SUCCESS",
+      "api.services.prediction_service": "SUCCESS",
+      "api.routes.predict": "SUCCESS"
+    },
+    "2_auth": {
+      "registration_status": 200,
+      "registration_response": {
+        "id": 32,
+        "patient_id": "PT000027",
+        "full_name": "Verification Patient 025702",
+        "email": "synth_patient_025702@gmail.com",
+        "message": "Patient registered successfully.",
+        "created_at": "2026-11-25T02:38:29.139030"
+      },
+      "login_status": 200,
+      "patient_public_id": "PT000027",
+      "patient_db_id": 32
+    },
+    "2_doctor_auth": {
+      "doc_registration_status": 201,
+      "doc_login_status": 200,
+      "doctor_token_present": true
+    },
+    "3_modality_tests": {
+      "1_Clinical_ECG_Echo": {
+        "http_status": 200,
+        "prediction_id": 26,
+        "diagnosis_id": null,
+        "included_modalities": [
+          "clinical",
+          "ecg",
+          "echo"
+        ],
+        "missing_modalities": [],
+        "failed_modalities": [],
+        "final_risk_level": "Low",
+        "normalized_fusion_score": 46.67,
+        "risk_percentage": 46.67,
+        "weighted_confidence": 0.7244,
+        "modality_coverage": 1.0,
+        "status": "success",
+        "modality_details": {
+          "clinical": {
+            "level": "Medium",
+            "score": 0.99926,
+            "status": "success"
+          },
+          "ecg": {
+            "level": "Low",
+            "score": 0.576474,
+            "status": "success"
+          },
+          "echo": {
+            "level": "Low",
+            "score": 0.506,
+            "status": "success"
+          }
+        },
+        "errors": null
+      },
+      "2_Clinical_ECG": {
+        "http_status": 200,
+        "prediction_id": 27,
+        "diagnosis_id": null,
+        "included_modalities": [
+          "clinical",
+          "ecg"
+        ],
+        "missing_modalities": [
+          "echo"
+        ],
+        "failed_modalities": [],
+        "final_risk_level": "Medium",
+        "normalized_fusion_score": 52.38,
+        "risk_percentage": 52.38,
+        "weighted_confidence": 0.8181,
+        "modality_coverage": 0.7,
+        "status": "success",
+        "modality_details": {
+          "clinical": {
+            "level": "Medium",
+            "score": 0.99926,
+            "status": "success"
+          },
+          "ecg": {
+            "level": "Low",
+            "score": 0.576474,
+            "status": "success"
+          },
+          "echo": {
+            "level": null,
+            "score": 0.0,
+            "status": "missing"
+          }
+        },
+        "errors": null
+      },
+      "3_Clinical_Echo": {
+        "http_status": 200,
+        "prediction_id": 28,
+        "diagnosis_id": null,
+        "included_modalities": [
+          "clinical",
+          "echo"
+        ],
+        "missing_modalities": [
+          "ecg"
+        ],
+        "failed_modalities": [],
+        "final_risk_level": "Medium",
+        "normalized_fusion_score": 52.38,
+        "risk_percentage": 52.38,
+        "weighted_confidence": 0.7879,
+        "modality_coverage": 0.7,
+        "status": "success",
+        "modality_details": {
+          "clinical": {
+            "level": "Medium",
+            "score": 0.99926,
+            "status": "success"
+          },
+          "ecg": {
+            "level": null,
+            "score": 0.0,
+            "status": "missing"
+          },
+          "echo": {
+            "level": "Low",
+            "score": 0.506,
+            "status": "success"
+          }
+        },
+        "errors": null
+      },
+      "4_ECG_Echo": {
+        "http_status": 422,
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "included_modalities": null,
+        "missing_modalities": null,
+        "failed_modalities": null,
+        "final_risk_level": null,
+        "normalized_fusion_score": null,
+        "risk_percentage": null,
+        "weighted_confidence": null,
+        "modality_coverage": null,
+        "status": null,
+        "modality_details": {
+          "clinical": {
+            "level": null,
+            "score": null,
+            "status": null
+          },
+          "ecg": {
+            "level": null,
+            "score": null,
+            "status": null
+          },
+          "echo": {
+            "level": null,
+            "score": null,
+            "status": null
+          }
+        },
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "age"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "gender"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "height"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "weight"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "ap_hi"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "ap_lo"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "cholesterol"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "gluc"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "smoke"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "alco"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "active"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          }
+        ]
+      },
+      "5_Clinical_only": {
+        "http_status": 200,
+        "prediction_id": 29,
+        "diagnosis_id": null,
+        "included_modalities": [
+          "clinical"
+        ],
+        "missing_modalities": [
+          "ecg",
+          "echo"
+        ],
+        "failed_modalities": [],
+        "final_risk_level": "Medium",
+        "normalized_fusion_score": 66.67,
+        "risk_percentage": 66.67,
+        "weighted_confidence": 0.9993,
+        "modality_coverage": 0.4,
+        "status": "success",
+        "modality_details": {
+          "clinical": {
+            "level": "Medium",
+            "score": 0.99926,
+            "status": "success"
+          },
+          "ecg": {
+            "level": null,
+            "score": 0.0,
+            "status": "missing"
+          },
+          "echo": {
+            "level": null,
+            "score": 0.0,
+            "status": "missing"
+          }
+        },
+        "errors": null
+      },
+      "6_ECG_only": {
+        "http_status": 422,
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "included_modalities": null,
+        "missing_modalities": null,
+        "failed_modalities": null,
+        "final_risk_level": null,
+        "normalized_fusion_score": null,
+        "risk_percentage": null,
+        "weighted_confidence": null,
+        "modality_coverage": null,
+        "status": null,
+        "modality_details": {
+          "clinical": {
+            "level": null,
+            "score": null,
+            "status": null
+          },
+          "ecg": {
+            "level": null,
+            "score": null,
+            "status": null
+          },
+          "echo": {
+            "level": null,
+            "score": null,
+            "status": null
+          }
+        },
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "age"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "gender"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "height"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "weight"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "ap_hi"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "ap_lo"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "cholesterol"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "gluc"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "smoke"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "alco"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "active"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "ecg_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\ecg_samples\\sample_ecg.csv"
+            }
+          }
+        ]
+      },
+      "7_Echo_only": {
+        "http_status": 422,
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "included_modalities": null,
+        "missing_modalities": null,
+        "failed_modalities": null,
+        "final_risk_level": null,
+        "normalized_fusion_score": null,
+        "risk_percentage": null,
+        "weighted_confidence": null,
+        "modality_coverage": null,
+        "status": null,
+        "modality_details": {
+          "clinical": {
+            "level": null,
+            "score": null,
+            "status": null
+          },
+          "ecg": {
+            "level": null,
+            "score": null,
+            "status": null
+          },
+          "echo": {
+            "level": null,
+            "score": null,
+            "status": null
+          }
+        },
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "age"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "gender"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "height"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "weight"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "ap_hi"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "ap_lo"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "cholesterol"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "gluc"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "smoke"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "alco"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "active"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027",
+              "echo_path": "C:\\Users\\baigs\\OneDrive\\Desktop\\heart-disease-prediction\\data\\echo_samples\\test1.avi"
+            }
+          }
+        ]
+      },
+      "8_No_modalities": {
+        "http_status": 422,
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "included_modalities": null,
+        "missing_modalities": null,
+        "failed_modalities": null,
+        "final_risk_level": null,
+        "normalized_fusion_score": null,
+        "risk_percentage": null,
+        "weighted_confidence": null,
+        "modality_coverage": null,
+        "status": null,
+        "modality_details": {
+          "clinical": {
+            "level": null,
+            "score": null,
+            "status": null
+          },
+          "ecg": {
+            "level": null,
+            "score": null,
+            "status": null
+          },
+          "echo": {
+            "level": null,
+            "score": null,
+            "status": null
+          }
+        },
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "age"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "gender"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "height"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "weight"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "ap_hi"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "ap_lo"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "cholesterol"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "gluc"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "smoke"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "alco"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "active"
+            ],
+            "msg": "Field required",
+            "input": {
+              "patient_id": "PT000027"
+            }
+          }
+        ]
+      },
+      "9_Clinical_with_failed_ECG_and_Echo": {
+        "http_status": 200,
+        "prediction_id": 30,
+        "diagnosis_id": null,
+        "included_modalities": [
+          "clinical"
+        ],
+        "missing_modalities": [],
+        "failed_modalities": [
+          "ecg",
+          "echo"
+        ],
+        "final_risk_level": "Medium",
+        "normalized_fusion_score": 66.67,
+        "risk_percentage": 66.67,
+        "weighted_confidence": 0.9993,
+        "modality_coverage": 0.4,
+        "status": "success",
+        "modality_details": {
+          "clinical": {
+            "level": "Medium",
+            "score": 0.99926,
+            "status": "success"
+          },
+          "ecg": {
+            "level": null,
+            "score": 0.0,
+            "status": "invalid_input"
+          },
+          "echo": {
+            "level": null,
+            "score": 0.0,
+            "status": "invalid_input"
+          }
+        },
+        "errors": null
+      }
+    },
+    "4_database_verification": {
+      "patient_found": true,
+      "patient_id": "PT000027",
+      "prediction_records_count": 5,
+      "prediction_records": [
+        {
+          "id": 26,
+          "risk_level": "Low",
+          "risk_percentage": 46.67,
+          "confidence": 0.7244,
+          "clinical_level": "Medium",
+          "ecg_level": "Low",
+          "echo_level": "Low",
+          "created_at": "2026-11-25 02:38:48.534243"
+        },
+        {
+          "id": 27,
+          "risk_level": "Medium",
+          "risk_percentage": 52.38,
+          "confidence": 0.8181,
+          "clinical_level": "Medium",
+          "ecg_level": "Low",
+          "echo_level": "N/A",
+          "created_at": "2026-11-25 02:38:49.290265"
+        },
+        {
+          "id": 28,
+          "risk_level": "Medium",
+          "risk_percentage": 52.38,
+          "confidence": 0.7879,
+          "clinical_level": "Medium",
+          "ecg_level": "N/A",
+          "echo_level": "Low",
+          "created_at": "2026-11-25 02:38:50.272452"
+        },
+        {
+          "id": 29,
+          "risk_level": "Medium",
+          "risk_percentage": 66.67,
+          "confidence": 0.9993,
+          "clinical_level": "Medium",
+          "ecg_level": "N/A",
+          "echo_level": "N/A",
+          "created_at": "2026-11-25 02:38:50.959964"
+        },
+        {
+          "id": 30,
+          "risk_level": "Medium",
+          "risk_percentage": 66.67,
+          "confidence": 0.9993,
+          "clinical_level": "Medium",
+          "ecg_level": "N/A",
+          "echo_level": "N/A",
+          "created_at": "2026-11-25 02:38:51.680131"
+        }
+      ],
+      "no_unknown_predictions_persisted": true
+    },
+    "5_regression_verification": {
+      "patient_me": {
+        "status": 200,
+        "full_name": "Verification Patient 025702"
+      },
+      "patient_predictions_history": {
+        "status": 200,
+        "total_predictions": 5,
+        "item_count": 5
+      },
+      "patient_pdf_generation": {
+        "status": 200,
+        "content_type": "application/pdf",
+        "pdf_byte_length": 6255
+      },
+      "doctor_pdf_generation": {
+        "status": 200,
+        "content_type": "application/pdf",
+        "pdf_byte_length": 6832
+      },
+      "rag_query": {
+        "status": 404,
+        "has_answer": false,
+        "raw_keys": [
+          "detail"
+        ]
+      },
+      "digital_twin_endpoint": {
+        "status": 404,
+        "response_summary": "{'detail': 'Not Found'}"
+      },
+      "schema_verification": {
+        "top_keys_present": true,
+        "fusion_keys_present": true,
+        "risk_percentage_equals_normalized_fusion_score": true
+      }
+    }
+  }
+}

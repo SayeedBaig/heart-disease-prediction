@@ -54,11 +54,16 @@ def _build_summary(echo_level, ecg_level, clinical_level, risk_percentage):
             f"The fused risk score is {risk_str}. "
             f"Close monitoring and lifestyle review are advised."
         )
-    else:
+    elif low_sources:
         base = (
             f"LOW RISK: All evaluated modalities show no major abnormalities. "
             f"The fused risk score is {risk_str}. "
             f"Routine check-ups are recommended to maintain good heart health."
+        )
+    else:
+        base = (
+            f"UNAVAILABLE: No valid diagnostic modalities were available for risk evaluation. "
+            f"Please submit clinical, ECG, or echocardiogram diagnostic data."
         )
 
     if unavailable:

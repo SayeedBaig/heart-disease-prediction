@@ -1,0 +1,795 @@
+{
+  "run_at": "2026-11-25T07:29:39.625176",
+  "base_url": "http://127.0.0.1:8000",
+  "total": 30,
+  "passed": 4,
+  "failed": 26,
+  "results": [
+    {
+      "label": "Health check",
+      "http_status": 200,
+      "passed": true,
+      "checks": [
+        {
+          "check": "HTTP 200",
+          "passed": true
+        },
+        {
+          "check": "status == healthy",
+          "passed": true
+        },
+        {
+          "check": "version present",
+          "passed": true
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "status",
+          "backend",
+          "version"
+        ]
+      }
+    },
+    {
+      "label": "Root endpoint",
+      "http_status": 200,
+      "passed": true,
+      "checks": [
+        {
+          "check": "HTTP 200",
+          "passed": true
+        },
+        {
+          "check": "Message present",
+          "passed": true
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "message"
+        ]
+      }
+    },
+    {
+      "label": "OpenAPI docs endpoint",
+      "http_status": 0,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200 or 200-redirect",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "error"
+        ]
+      }
+    },
+    {
+      "label": "Patient registration",
+      "http_status": 422,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200 or 201",
+          "passed": false
+        },
+        {
+          "check": "patient_id returned",
+          "passed": false
+        },
+        {
+          "check": "name matches",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "Patient login",
+      "http_status": 422,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200",
+          "passed": false
+        },
+        {
+          "check": "access_token returned",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "3.1 Clinical + ECG + Echo (no file paths)",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200",
+          "passed": false
+        },
+        {
+          "check": "final_level in {Low,Medium,High}",
+          "passed": false
+        },
+        {
+          "check": "fusion status success or partial",
+          "passed": false
+        },
+        {
+          "check": "clinical in available_modalities",
+          "passed": false
+        },
+        {
+          "check": "prediction_id present (may be None)",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "3.2 Clinical + ECG (bad ECG path, Echo missing)",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200",
+          "passed": false
+        },
+        {
+          "check": "final_level present",
+          "passed": false
+        },
+        {
+          "check": "echo in missing or failed",
+          "passed": false
+        },
+        {
+          "check": "ecg in failed_modalities",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "3.3 Clinical + Echo (bad Echo path, ECG missing)",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200",
+          "passed": false
+        },
+        {
+          "check": "final_level present",
+          "passed": false
+        },
+        {
+          "check": "ecg in missing_modalities",
+          "passed": false
+        },
+        {
+          "check": "echo in failed_modalities",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "3.5 Clinical only (ECG and Echo omitted)",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200",
+          "passed": false
+        },
+        {
+          "check": "clinical in available_modalities",
+          "passed": false
+        },
+        {
+          "check": "ecg in missing_modalities",
+          "passed": false
+        },
+        {
+          "check": "echo in missing_modalities",
+          "passed": false
+        },
+        {
+          "check": "modality_coverage == 0.4",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "3.6 Bad ECG + Bad Echo paths (clinical-only fusion)",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200",
+          "passed": false
+        },
+        {
+          "check": "clinical in available_modalities",
+          "passed": false
+        },
+        {
+          "check": "ecg in failed_modalities",
+          "passed": false
+        },
+        {
+          "check": "echo in failed_modalities",
+          "passed": false
+        },
+        {
+          "check": "modality_coverage == 0.4",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "3.7 Low-risk clinical input (all modalities missing \u2192 clinical only Low)",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200",
+          "passed": false
+        },
+        {
+          "check": "final_level returned",
+          "passed": false
+        },
+        {
+          "check": "status not unavailable",
+          "passed": true
+        },
+        {
+          "check": "normalized_fusion_score > 0",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "5.1 Prediction history (DB read)",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200 or 404 (no history yet as doctor)",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "5.2 Patient profile retrieval",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200 or 403",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "6.1 Reports endpoint reachable",
+      "http_status": 404,
+      "passed": true,
+      "checks": [
+        {
+          "check": "HTTP 200, 404, or 403",
+          "passed": true
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "6.2 RAG query endpoint",
+      "http_status": 404,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 200 or 422",
+          "passed": false
+        },
+        {
+          "check": "response or error present",
+          "passed": true
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "6.3 Digital twin endpoint",
+      "http_status": 404,
+      "passed": true,
+      "checks": [
+        {
+          "check": "HTTP 200, 404, or 403",
+          "passed": true
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "6.4 Upload endpoint exists (no file \u2192 422)",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "HTTP 400 or 422 (validation, not 404)",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "7.1 Top-level response keys",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "'prediction' present in response",
+          "passed": false
+        },
+        {
+          "check": "'explanation' present in response",
+          "passed": false
+        },
+        {
+          "check": "'digital_twin' present in response",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "7.2 FusionResult schema completeness",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "fusion.'final_level' present",
+          "passed": false
+        },
+        {
+          "check": "fusion.'available_modalities' present",
+          "passed": false
+        },
+        {
+          "check": "fusion.'risk_percentage' present",
+          "passed": false
+        },
+        {
+          "check": "fusion.'failed_modalities' present",
+          "passed": false
+        },
+        {
+          "check": "fusion.'normalized_fusion_score' present",
+          "passed": false
+        },
+        {
+          "check": "fusion.'status' present",
+          "passed": false
+        },
+        {
+          "check": "fusion.'modality_coverage' present",
+          "passed": false
+        },
+        {
+          "check": "fusion.'missing_modalities' present",
+          "passed": false
+        },
+        {
+          "check": "fusion.'weighted_confidence' present",
+          "passed": false
+        },
+        {
+          "check": "fusion.'fused_score' present",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "7.3 AgentResult schema completeness",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "clinical.'score' present",
+          "passed": false
+        },
+        {
+          "check": "clinical.'status' present",
+          "passed": false
+        },
+        {
+          "check": "clinical.'reason' present",
+          "passed": false
+        },
+        {
+          "check": "clinical.'level' present",
+          "passed": false
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "7.4 risk_percentage backward compat",
+      "http_status": 401,
+      "passed": false,
+      "checks": [
+        {
+          "check": "risk_percentage field present in fusion",
+          "passed": false
+        },
+        {
+          "check": "risk_percentage == normalized_fusion_score",
+          "passed": true
+        }
+      ],
+      "response_summary": {
+        "prediction_id": null,
+        "diagnosis_id": null,
+        "fusion_level": null,
+        "fusion_score": null,
+        "fusion_status": null,
+        "available": null,
+        "missing": null,
+        "failed": null,
+        "top_level_keys": [
+          "detail"
+        ]
+      }
+    },
+    {
+      "label": "Import echo_module.agent.echo_agent",
+      "http_status": "N/A",
+      "passed": false,
+      "checks": [
+        {
+          "check": "imports without error",
+          "passed": false
+        }
+      ],
+      "response_summary": {}
+    },
+    {
+      "label": "Import ecg_module.agent.ecg_agent",
+      "http_status": "N/A",
+      "passed": false,
+      "checks": [
+        {
+          "check": "imports without error",
+          "passed": false
+        }
+      ],
+      "response_summary": {}
+    },
+    {
+      "label": "Import clinical_module.agent.clinical_agent",
+      "http_status": "N/A",
+      "passed": false,
+      "checks": [
+        {
+          "check": "imports without error",
+          "passed": false
+        }
+      ],
+      "response_summary": {}
+    },
+    {
+      "label": "Import fusion_module.models.fusion_model",
+      "http_status": "N/A",
+      "passed": false,
+      "checks": [
+        {
+          "check": "imports without error",
+          "passed": false
+        }
+      ],
+      "response_summary": {}
+    },
+    {
+      "label": "Import fusion_module.rag.rules_engine",
+      "http_status": "N/A",
+      "passed": false,
+      "checks": [
+        {
+          "check": "imports without error",
+          "passed": false
+        }
+      ],
+      "response_summary": {}
+    },
+    {
+      "label": "Import api.repositories.prediction_repository",
+      "http_status": "N/A",
+      "passed": false,
+      "checks": [
+        {
+          "check": "imports without error",
+          "passed": false
+        }
+      ],
+      "response_summary": {}
+    },
+    {
+      "label": "Import api.schemas.response",
+      "http_status": "N/A",
+      "passed": false,
+      "checks": [
+        {
+          "check": "imports without error",
+          "passed": false
+        }
+      ],
+      "response_summary": {}
+    },
+    {
+      "label": "Import api.services.prediction_service",
+      "http_status": "N/A",
+      "passed": false,
+      "checks": [
+        {
+          "check": "imports without error",
+          "passed": false
+        }
+      ],
+      "response_summary": {}
+    },
+    {
+      "label": "Import api.routes.predict",
+      "http_status": "N/A",
+      "passed": false,
+      "checks": [
+        {
+          "check": "imports without error",
+          "passed": false
+        }
+      ],
+      "response_summary": {}
+    }
+  ]
+}

@@ -10,18 +10,29 @@ class PredictionRepository:
 
     def save(self, patient_db_id: int, prediction: dict) -> Prediction:
         """Persist a new prediction record and return it."""
+        pred = prediction.get("prediction", {})
+        clin = pred.get("clinical", {})
+        ecg = pred.get("ecg", {})
+        echo = pred.get("echo", {})
+        fusion = pred.get("fusion", {})
+        rag = pred.get("rag", {})
+
+        # Do not save predictions if no valid modalities were available
+        if fusion.get("status") == "unavailable" or fusion.get("final_level") == "Unknown":
+            raise ValueError("Cannot persist prediction: no valid modality outputs available.")
+
         prediction_db = Prediction(
             patient_id=patient_db_id,
-            clinical_level=prediction["prediction"]["clinical"]["level"],
-            clinical_score=prediction["prediction"]["clinical"]["score"],
-            ecg_level=prediction["prediction"]["ecg"]["level"],
-            ecg_score=prediction["prediction"]["ecg"]["score"],
-            echo_level=prediction["prediction"]["echo"]["level"],
-            echo_score=prediction["prediction"]["echo"]["score"],
-            risk_level=prediction["prediction"]["fusion"]["final_level"],
-            risk_percentage=prediction["prediction"]["fusion"]["risk_percentage"],
-            confidence=prediction["prediction"]["fusion"].get("risk_percentage", 0) / 100.0, # Confidence can be derived from risk percentage if fusion model doesn't output it directly, or maybe clinical/ecg score. Let's just use risk_percentage / 100
-            rag_explanation=prediction["prediction"]["rag"]["explanation"],
+            clinical_level=clin.get("level") or "N/A",
+            clinical_score=float(clin.get("score") or 0.0),
+            ecg_level=ecg.get("level") or "N/A",
+            ecg_score=float(ecg.get("score") or 0.0),
+            echo_level=echo.get("level") or "N/A",
+            echo_score=float(echo.get("score") or 0.0),
+            risk_level=fusion.get("final_level", "Unknown"),
+            risk_percentage=float(fusion.get("normalized_fusion_score", fusion.get("risk_percentage", 0.0))),
+            confidence=float(fusion.get("weighted_confidence", 0.0)),
+            rag_explanation=rag.get("explanation", ""),
         )
 
         self.db.add(prediction_db)
