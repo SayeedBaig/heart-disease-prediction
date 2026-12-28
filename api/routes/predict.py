@@ -68,7 +68,7 @@ def predict(
                     d for d in diagnoses
                     if d.status == DiagnosisStatus.PENDING
                 ]
-                if pending_diagnoses:
+                if pending_diagnoses and result.get("prediction_id"):
                     latest_diagnosis = sorted(pending_diagnoses, key=lambda d: d.created_at)[-1]
                     latest_diagnosis.prediction_id = result.get("prediction_id")
                     latest_diagnosis.status = DiagnosisStatus.COMPLETED

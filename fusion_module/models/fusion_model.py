@@ -1,4 +1,14 @@
+import math
+
+
 class FusionModel:
+    VALID_LEVELS = {"Low", "Medium", "High"}
+    CONFIGURED_WEIGHTS = {
+        "clinical": 0.4,
+        "ecg": 0.3,
+        "echo": 0.3,
+    }
+
     def level_to_num(self, level):
         mapping = {
             "Low": 1,
@@ -14,43 +24,105 @@ class FusionModel:
             return "Medium"
         return "High"
 
+    def _sanitize_confidence(self, score):
+        """
+        Validate and clamp confidence to [0.0, 1.0].
+        Gracefully handles None, non-numeric values, NaN, and infinity.
+        """
+        try:
+            val = float(score)
+            if math.isnan(val) or math.isinf(val):
+                return 0.0
+            return max(0.0, min(1.0, val))
+        except (TypeError, ValueError):
+            return 0.0
+
     def predict(self, echo, ecg, clinical):
-        """Fuse the agent outputs into a final risk score."""
+        """
+        Fuse available and valid modality outputs into a decision-level risk assessment.
 
-        echo_level = self.level_to_num(echo.get("level"))
-        ecg_level = self.level_to_num(ecg.get("level"))
-        clinical_level = self.level_to_num(clinical.get("level"))
+        Formula:
+            S = sum(w_m * l_m) / sum(w_m)
+            normalized_fusion_score = (S / 3) * 100
 
-        weight_echo = 0.3
-        weight_ecg = 0.3
-        weight_clinical = 0.4
+        Weights are renormalized across available modalities.
+        Confidence is calculated separately and is not multiplied by risk category.
+        """
+        modality_inputs = {
+            "clinical": clinical or {},
+            "ecg": ecg or {},
+            "echo": echo or {},
+        }
 
-        values = []
-        weights = []
+        available_modalities = []
+        missing_modalities = []
+        failed_modalities = []
 
-        if echo_level is not None:
-            values.append(echo_level * weight_echo * echo.get("score", 0))
-            weights.append(weight_echo)
+        weighted_levels = []
+        weighted_confidences = []
+        active_weights = []
 
-        if ecg_level is not None:
-            values.append(ecg_level * weight_ecg * ecg.get("score", 0))
-            weights.append(weight_ecg)
+        for name, data in modality_inputs.items():
+            level = data.get("level")
+            raw_score = data.get("score")
+            status = data.get("status")
 
-        if clinical_level is not None:
-            values.append(clinical_level * weight_clinical * clinical.get("score", 0))
-            weights.append(weight_clinical)
+            num_level = self.level_to_num(level)
+            # Modality is valid only if it produced a recognizable risk category
+            # and is not flagged with an error status.
+            is_valid_success = (
+                num_level is not None
+                and status not in {"model_error", "invalid_input", "validation_error"}
+            )
 
-        if not values:
+            if is_valid_success:
+                weight = self.CONFIGURED_WEIGHTS[name]
+                conf = self._sanitize_confidence(raw_score)
+
+                weighted_levels.append(weight * num_level)
+                weighted_confidences.append(weight * conf)
+                active_weights.append(weight)
+                available_modalities.append(name)
+            else:
+                # Route by explicit status first; fall back to level=None as missing
+                if status in {"invalid_input", "model_error", "validation_error"}:
+                    failed_modalities.append(name)
+                else:
+                    # status == "missing" or unrecognised/None status with no level
+                    missing_modalities.append(name)
+
+        if not active_weights:
             return {
                 "final_level": "Unknown",
-                "risk_percentage": 0.0,
+                "normalized_fusion_score": 0.0,
+                "risk_percentage": 0.0,  # Preserved for backward compatibility
+                "fused_score": 0.0,
+                "weighted_confidence": 0.0,
+                "modality_coverage": 0.0,
+                "available_modalities": [],
+                "missing_modalities": missing_modalities,
+                "failed_modalities": failed_modalities,
+                "status": "unavailable",
             }
 
-        final_score = sum(values) / sum(weights)
-        final_level = self.num_to_level(final_score)
-        risk_percentage = final_score / 3 * 100
+        total_weight = sum(active_weights)
+        fused_score = sum(weighted_levels) / total_weight
+        final_level = self.num_to_level(fused_score)
+
+        # The normalized fusion score is a scaled heuristic score, not a clinical probability
+        normalized_score = round((fused_score / 3.0) * 100.0, 2)
+        weighted_confidence = round(sum(weighted_confidences) / total_weight, 4)
+        modality_coverage = round(total_weight, 2)
 
         return {
             "final_level": final_level,
-            "risk_percentage": round(risk_percentage, 2),
+            "normalized_fusion_score": normalized_score,
+            "risk_percentage": normalized_score,  # Preserved for backward compatibility
+            "fused_score": round(fused_score, 4),
+            "weighted_confidence": weighted_confidence,
+            "modality_coverage": modality_coverage,
+            "available_modalities": available_modalities,
+            "missing_modalities": missing_modalities,
+            "failed_modalities": failed_modalities,
+            "status": "success",
         }

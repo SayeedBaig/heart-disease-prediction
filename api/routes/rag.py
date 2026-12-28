@@ -47,10 +47,12 @@ def ask(
     """
     session = None
     if token:
-        payload = verify_access_token(token)
-        session = active_session(db, payload or {})
-        if session is None:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid, expired, or ended session.")
+        try:
+            payload = verify_access_token(token)
+            if payload:
+                session = active_session(db, payload)
+        except Exception:
+            session = None
     context_dict = body.context.model_dump() if body.context else None
     report_text = report_context(db, session, body.question) if session else None
     result = _rag_service.ask(question=body.question, context=context_dict, report_text=report_text)

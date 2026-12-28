@@ -53,8 +53,9 @@ MEDIUM_CONFIDENCE_THRESHOLD = 0.70
 class ECGPredictionResponse(TypedDict):
     """Strict response contract for ECG predictions."""
 
-    level: str
+    level: Optional[str]
     score: float
+    status: str
     reason: str
 
 
@@ -88,11 +89,12 @@ class ECGAgent:
             return self._predict_signal(ecg_signal=ecg_signal, source="csv")
         except (FileNotFoundError, ECGPreprocessingError) as exc:
             LOGGER.warning("CSV prediction failed for %s: %s", file_path, exc)
-            return self._build_error_response(f"Prediction failed: {exc}")
+            return self._build_error_response(f"Prediction failed: {exc}", status="invalid_input")
         except Exception as exc:
             LOGGER.exception("Unexpected CSV prediction failure for %s", file_path)
             return self._build_error_response(
-                f"Prediction failed: unexpected CSV inference error: {exc}"
+                f"Prediction failed: unexpected CSV inference error: {exc}",
+                status="model_error",
             )
 
     def predict_from_image(
@@ -107,11 +109,12 @@ class ECGAgent:
             return self._predict_signal(ecg_signal=ecg_signal, source="image")
         except (FileNotFoundError, ECGImageProcessingError) as exc:
             LOGGER.warning("Image prediction failed for %s: %s", image_path, exc)
-            return self._build_error_response(f"Prediction failed: {exc}")
+            return self._build_error_response(f"Prediction failed: {exc}", status="invalid_input")
         except Exception as exc:
             LOGGER.exception("Unexpected image prediction failure for %s", image_path)
             return self._build_error_response(
-                f"Prediction failed: unexpected image inference error: {exc}"
+                f"Prediction failed: unexpected image inference error: {exc}",
+                status="model_error",
             )
 
     def predict(self, ecg_signal: np.ndarray) -> ECGPredictionResponse:
@@ -122,11 +125,12 @@ class ECGAgent:
             return self._predict_signal(ecg_signal=ecg_signal, source="signal")
         except ECGPreprocessingError as exc:
             LOGGER.warning("Signal-array prediction failed: %s", exc)
-            return self._build_error_response(f"Prediction failed: {exc}")
+            return self._build_error_response(f"Prediction failed: {exc}", status="invalid_input")
         except Exception as exc:
             LOGGER.exception("Unexpected signal-array prediction failure.")
             return self._build_error_response(
-                f"Prediction failed: unexpected signal inference error: {exc}"
+                f"Prediction failed: unexpected signal inference error: {exc}",
+                status="model_error",
             )
 
     def _predict_signal(
@@ -175,16 +179,18 @@ class ECGAgent:
         return {
             "level": final_level,
             "score": round(confidence, 6),
+            "status": "success",
             "reason": reason,
         }
 
     @staticmethod
-    def _build_error_response(message: str) -> ECGPredictionResponse:
-        """Return a strict error-shaped response."""
+    def _build_error_response(message: str, status: str = "invalid_input") -> ECGPredictionResponse:
+        """Return a strict error-shaped response without false Low risk assignment."""
 
         return {
-            "level": ERROR_LEVEL,
+            "level": None,
             "score": ERROR_SCORE,
+            "status": status,
             "reason": message,
         }
 
@@ -319,6 +325,14 @@ def predict_ecg_signal(ecg_input):
     Standalone function to predict ECG from a file path (CSV or image) or a numpy array.
     Automatically routes to the correct method based on input type.
     """
+    if ecg_input is None or (isinstance(ecg_input, str) and not ecg_input.strip()):
+        return {
+            "level": None,
+            "score": 0.0,
+            "status": "missing",
+            "reason": "ECG recording not provided.",
+        }
+
     agent = ECGAgent()
 
     if isinstance(ecg_input, np.ndarray):
@@ -326,15 +340,21 @@ def predict_ecg_signal(ecg_input):
 
     if isinstance(ecg_input, str) and ecg_input.strip():
         path = Path(ecg_input.strip())
+        if not path.exists():
+            return agent._build_error_response(f"ECG file not found: {path}", status="invalid_input")
+
         suffix = path.suffix.lower()
         if suffix == ".csv":
             return agent.predict_from_csv(path)
         if suffix in {".png", ".jpg", ".jpeg", ".bmp", ".tiff", ".tif"}:
             return agent.predict_from_image(path)
-        # Fallback: try CSV first, then image
-        try:
-            return agent.predict_from_csv(path)
-        except Exception:
-            return agent.predict_from_image(path)
 
-    return agent._build_error_response("Invalid ECG input: provide a file path (.csv or image) or a numpy array.")
+        return agent._build_error_response(
+            f"Unsupported ECG file format '{suffix}'. Expected .csv or image.",
+            status="invalid_input",
+        )
+
+    return agent._build_error_response(
+        "Invalid ECG input: provide a valid file path (.csv or image) or numpy array.",
+        status="invalid_input",
+    )

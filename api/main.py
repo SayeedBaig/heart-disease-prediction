@@ -48,6 +48,16 @@ async def _cleanup_expired_chat_sessions():
             db.close()
 
 
+async def _prewarm_rag():
+    """Pre-warm SentenceTransformer and FAISS index in the background on startup."""
+    try:
+        from api.routes.rag import _rag_service
+        await asyncio.to_thread(_rag_service._get_pipeline)
+        logger.info("RAG subsystem pre-warmed and ready.")
+    except Exception:
+        logger.warning("RAG background pre-warming skipped or deferred.")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting CardioAI Backend...")
@@ -66,12 +76,18 @@ async def lifespan(app: FastAPI):
         logger.info("Upload Cleanup: %d file(s) removed.", cleanup_summary["total_deleted"])
 
     cleanup_task = asyncio.create_task(_cleanup_expired_chat_sessions())
+    prewarm_task = asyncio.create_task(_prewarm_rag())
     try:
         yield
     finally:
         cleanup_task.cancel()
+        prewarm_task.cancel()
         try:
             await cleanup_task
+        except asyncio.CancelledError:
+            pass
+        try:
+            await prewarm_task
         except asyncio.CancelledError:
             pass
 

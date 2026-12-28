@@ -338,6 +338,7 @@ def _rule_based_clinical(data: dict) -> dict:
     return {
         "level": level,
         "score": round(score, 6),
+        "status": "success",
         "reason": reason,
     }
 
@@ -346,15 +347,22 @@ def clinical_agent_with_status(input_data: dict) -> tuple[dict, str]:
     """
     Run clinical inference and return a result plus an internal source status.
 
-    Status is one of ``ml``, ``rule_based``, or ``validation_error``. Callers
-    that need the legacy response contract should use ``clinical_agent``.
+    Status is one of ``success``, ``missing``, ``invalid_input``, or ``model_error``.
     """
+    if input_data is None:
+        return {
+            "level": None,
+            "score": 0.0,
+            "status": "missing",
+            "reason": "Clinical record not provided.",
+        }, "missing"
 
     errors = _validate_input(input_data)
     if errors:
         return {
             "level": None,
             "score": 0.0,
+            "status": "invalid_input",
             "reason": "Validation errors: " + " | ".join(errors),
         }, "validation_error"
 
@@ -362,6 +370,7 @@ def clinical_agent_with_status(input_data: dict) -> tuple[dict, str]:
     if _stack_model is None or _scaler is None:
         result = _rule_based_clinical(input_data)
         result["reason"] = "[Rule-based fallback — ML model unavailable] " + result["reason"]
+        result["status"] = "success"
         return result, "rule_based"
 
     # ── ML model path ─────────────────────────────────────────────────────
@@ -371,6 +380,7 @@ def clinical_agent_with_status(input_data: dict) -> tuple[dict, str]:
     except Exception as exc:
         result = _rule_based_clinical(input_data)
         result["reason"] = "[Rule-based fallback — feature processing failed] " + result["reason"]
+        result["status"] = "success"
         return result, "rule_based"
 
     try:
@@ -381,6 +391,7 @@ def clinical_agent_with_status(input_data: dict) -> tuple[dict, str]:
     except Exception as exc:
         result = _rule_based_clinical(input_data)
         result["reason"] = "[Rule-based fallback — model inference failed] " + result["reason"]
+        result["status"] = "success"
         return result, "rule_based"
 
     level_map = {"Low Risk": "Low", "Medium Risk": "Medium", "High Risk": "High"}
@@ -391,6 +402,7 @@ def clinical_agent_with_status(input_data: dict) -> tuple[dict, str]:
     return {
         "level": level,
         "score": round(confidence, 6),
+        "status": "success",
         "reason": reason,
     }, "ml"
 

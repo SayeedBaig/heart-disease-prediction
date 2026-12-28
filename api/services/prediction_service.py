@@ -140,11 +140,20 @@ class PredictionService:
 
         self.logger.info("Prediction completed successfully")
 
-        if patient_record:
-            prediction_db = self.prediction_repository.save(
-                patient_db_id=patient_record.id,
-                prediction=response,
-            )
-            response["prediction_id"] = prediction_db.id
+        is_unknown_or_unavailable = (
+            response.get("prediction", {}).get("fusion", {}).get("final_level") == "Unknown"
+            or response.get("prediction", {}).get("fusion", {}).get("status") == "unavailable"
+        )
 
-        return response
+        response["prediction_id"] = None
+        if patient_record and not is_unknown_or_unavailable:
+            try:
+                prediction_db = self.prediction_repository.save(
+                    patient_db_id=patient_record.id,
+                    prediction=response,
+                )
+                response["prediction_id"] = prediction_db.id
+            except ValueError as ve:
+                self.logger.warning("Skipping prediction persistence: %s", ve)
+
+        return response

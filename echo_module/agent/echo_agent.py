@@ -23,7 +23,6 @@ import numpy as np
 
 # ── Constants ──────────────────────────────────────────────────────────────
 VALID_LEVELS   = {"Low", "Medium", "High"}
-DUMMY_DEFAULT  = {"level": "Low", "score": 0.5, "source": "dummy", "error": None, "reason": "Dummy mode: no video provided"}
 
 
 # ── Internal helpers ───────────────────────────────────────────────────────
@@ -61,32 +60,69 @@ def _validate_video_path(video_path):
     return True, None
 
 
-def _build_output(level, score, source="real", error=None):
+def _build_output(level, score, source="real", error=None, status="success", reason=None):
     """
     Constructs a standardised output dict and clamps/validates values.
+    Distinguishes genuine predictions from missing/invalid/error states.
     """
+    if status == "missing":
+        return {
+            "level": None,
+            "score": 0.0,
+            "source": "missing",
+            "status": "missing",
+            "error": None,
+            "reason": reason or "Echocardiogram video not provided.",
+        }
+
+    if status == "invalid_input":
+        return {
+            "level": None,
+            "score": 0.0,
+            "source": "invalid",
+            "status": "invalid_input",
+            "error": error,
+            "reason": reason or f"Invalid echocardiogram file: {error}",
+        }
+
+    if status == "model_error":
+        return {
+            "level": None,
+            "score": 0.0,
+            "source": "error",
+            "status": "model_error",
+            "error": error,
+            "reason": reason or f"Echocardiogram model failure: {error}",
+        }
+
     # Clamp score to [0.0, 1.0]
     score = float(np.clip(score, 0.0, 1.0))
 
     # Fallback level if something unexpected came from the model
     if level not in VALID_LEVELS:
-        level  = "Unknown"
-        error  = error or f"Unexpected level value received from model: '{level}'"
+        return {
+            "level": None,
+            "score": 0.0,
+            "source": source,
+            "status": "model_error",
+            "error": error or f"Unexpected level value received from model: '{level}'",
+            "reason": "Echo analysis inconclusive.",
+        }
 
     reason_map = {
         "Low": "Normal cardiac structure observed",
         "Medium": "Moderate structural abnormality detected",
         "High": "Severe cardiac dysfunction detected",
-        "Unknown": "Echo analysis inconclusive"
     }
-    reason = reason_map.get(level, "Echo analysis inconclusive")
+    default_reason = reason_map.get(level, "Echo analysis completed")
 
     return {
         "level":  level,
         "score":  round(score, 4),
         "source": source,
-        "error":  error,
-        "reason": reason,
+        "status": "success",
+        "error":  None,
+        "reason": reason or default_reason,
     }
 
 
@@ -126,30 +162,30 @@ def echo_agent(input_data):
         {"level": "Low", "score": 0.5, "source": "dummy", "error": None}
     """
 
-    # ── 1. Handle None / dummy mode ────────────────────────────────────────
+    # ── 1. Handle None / missing input ────────────────────────────────────
     if input_data is None:
-        return dict(DUMMY_DEFAULT)
+        return _build_output(None, 0.0, source="missing", status="missing")
 
-    # ── 2. Handle future dict-based structured input ───────────────────────
+    # ── 2. Handle dict-based structured input ─────────────────────────────
     #    (Placeholder for real-time EF values or DICOM metadata)
     if isinstance(input_data, dict):
         ef_value = input_data.get("ef_value")
         if ef_value is not None:
             return _predict_from_ef(float(ef_value))
-        # Unknown dict structure — fall through to dummy
         return _build_output(
-            "Unknown", 0.0, source="dummy",
-            error="Dict input received but 'ef_value' key not found. Returning dummy."
+            None, 0.0, source="invalid", status="invalid_input",
+            error="Dict input received but 'ef_value' key not found.",
+            reason="Invalid echocardiogram structured data: 'ef_value' required."
         )
 
     # ── 3. Video file path — validate first ───────────────────────────────
     is_valid, reason = _validate_video_path(input_data)
 
     if not is_valid:
-        # Do NOT crash the pipeline — return Unknown with error note
         return _build_output(
-            "Unknown", 0.0, source="dummy",
-            error=f"Input validation failed: {reason}"
+            None, 0.0, source="invalid", status="invalid_input",
+            error=reason,
+            reason=f"Input validation failed: {reason}"
         )
 
     # ── 4. Run the real model ──────────────────────────────────────────────
@@ -160,17 +196,19 @@ def echo_agent(input_data):
         level = raw.get("level", "Unknown")
         score = raw.get("score", 0.0)
 
-        return _build_output(level, score, source="real")
+        return _build_output(level, score, source="real", status="success")
 
     except ImportError as e:
         return _build_output(
-            "Unknown", 0.0, source="dummy",
-            error=f"Model import failed (dependencies missing?): {e}"
+            None, 0.0, source="error", status="model_error",
+            error=f"Model import failed (dependencies missing?): {e}",
+            reason="Echo model import failed."
         )
     except Exception as e:
         return _build_output(
-            "Unknown", 0.0, source="dummy",
-            error=f"Model prediction error: {e}"
+            None, 0.0, source="error", status="model_error",
+            error=f"Model prediction error: {e}",
+            reason=f"Echo model prediction error: {e}"
         )
 
 
@@ -197,15 +235,16 @@ def _predict_from_ef(ef_value):
         level, score = "High",   0.85
 
     reason_map = {
-    "Low": "Normal cardiac structure observed",
-    "Medium": "Moderate structural abnormality detected",
-    "High": "Severe cardiac dysfunction detected"
- }
+        "Low": "Normal cardiac structure observed",
+        "Medium": "Moderate structural abnormality detected",
+        "High": "Severe cardiac dysfunction detected"
+    }
 
     return {
         "level": level,
         "score": round(score, 4),
         "source": "real",
+        "status": "success",
         "reason": reason_map.get(level, "Echo analysis inconclusive"),
         "error": None
     }

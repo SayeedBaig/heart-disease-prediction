@@ -6,11 +6,21 @@ class AgentResult(BaseModel):
     level: Optional[str]
     score: float
     reason: str
+    status: Optional[str] = "success"
+    error: Optional[str] = None
 
 
 class FusionResult(BaseModel):
     final_level: str
     risk_percentage: float
+    normalized_fusion_score: Optional[float] = None
+    fused_score: Optional[float] = None
+    weighted_confidence: Optional[float] = None
+    modality_coverage: Optional[float] = None
+    available_modalities: Optional[List[str]] = None
+    missing_modalities: Optional[List[str]] = None
+    failed_modalities: Optional[List[str]] = None
+    status: Optional[str] = "success"
 
 
 class RagResult(BaseModel):
