@@ -28,7 +28,7 @@ function RegisterPage() {
     full_name: "",
     email: "",
     phone: "",
-    gender: "",
+    gender: "Female",
     date_of_birth: "",
   });
 

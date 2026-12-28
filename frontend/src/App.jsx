@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import PatientPortal from "./pages/PatientPortal";
 import DoctorPortal from "./pages/DoctorPortal";
 import LandingPage from "./pages/LandingPage";
+import LegalPage from "./pages/LegalPage";
 import ExploreCapabilities from "./pages/ExploreCapabilities";
 import RoleSelection from "./pages/RoleSelection";
 import DoctorLogin from "./pages/DoctorLogin";
@@ -44,6 +45,8 @@ function App() {
     <>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />
+        <Route path="/terms-of-service" element={<LegalPage type="terms" />} />
         <Route path="/explore-capabilities" element={<ExploreCapabilities />} />
         <Route path="/get-started" element={<RoleSelection />} />
         <Route path="/role-selection" element={<RoleSelection />} />

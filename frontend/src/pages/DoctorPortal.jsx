@@ -3,9 +3,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import DoctorDashboard from "./DoctorDashboard";
 import AppointmentManagement from "./AppointmentManagement";
-import Reports from "./Reports";
 import DigitalTwin from "./DigitalTwin";
-import { emailDoctorReport, getAllPatients, getDoctorReport, viewDoctorReportPdf, logoutDoctor } from "../services/doctorService";
+import DoctorReports from "../components/doctor/DoctorReports";
+import { emailDoctorReport, getPatientRegistryPage, getDoctorReport, viewDoctorReportPdf, logoutDoctor } from "../services/doctorService";
 
 export default function DoctorPortal() {
   const navigate = useNavigate();
@@ -32,9 +32,11 @@ export default function DoctorPortal() {
   }, [location.pathname]);
 
   const [auth, setAuth] = useState({ email: "", password: "" });
-  const [error, setError] = useState("");
-  const [doctor, setDoctor] = useState(() => JSON.parse(localStorage.getItem("cardio-doctor") || "{}"));
+  const [error] = useState("");
+  const [doctor] = useState(() => JSON.parse(localStorage.getItem("cardio-doctor") || "{}"));
   const [patients, setPatients] = useState([]);
+  const [patientPage, setPatientPage] = useState(1);
+  const [patientTotal, setPatientTotal] = useState(0);
   const [patientsError, setPatientsError] = useState("");
   const [patientsLoading, setPatientsLoading] = useState(false);
   const [recordActionId, setRecordActionId] = useState(null);
@@ -47,13 +49,12 @@ export default function DoctorPortal() {
     let active = true;
     const loadPatients = () => {
       setPatientsLoading(true);
-      getAllPatients()
-        .then((items) => active && setPatients(items))
+      getPatientRegistryPage(patientPage)
+        .then((result) => { if (active) { setPatients(result.items || []); setPatientTotal(result.total || 0); setPatientsError(""); } })
         .catch((requestError) => active && setPatientsError(requestError.response?.data?.detail || "Unable to load patient records."))
         .finally(() => active && setPatientsLoading(false));
     };
 
-    setPatientsError("");
     loadPatients();
     const refreshId = window.setInterval(loadPatients, 15000);
 
@@ -61,7 +62,7 @@ export default function DoctorPortal() {
       active = false;
       window.clearInterval(refreshId);
     };
-  }, [screen, doctor.doctor_id]);
+  }, [screen, doctor.doctor_id, patientPage]);
 
   const handleLogout = async () => {
     await logoutDoctor();
@@ -130,7 +131,11 @@ export default function DoctorPortal() {
     <DoctorDashboard
       doctor={doctor}
       activeTab={activeTab}
-      onNavigate={(target) => setScreen(target)}
+      onNavigate={(target) => {
+        const routes = { hub: "/doctor/dashboard", patients: "/doctor/patients", appointments: "/doctor/appointments", reports: "/doctor/reports", profile: "/doctor/profile", twin: "/doctor/digital-twin" };
+        if (routes[target]) navigate(routes[target]);
+        setScreen(target === "hub" ? "dashboard" : target);
+      }}
       onLogout={handleLogout}
     >
       {children}
@@ -149,7 +154,7 @@ export default function DoctorPortal() {
 
   // Reports Management
   if (screen === "reports") {
-    return renderDashboardWrap(<Reports />, "reports");
+    return renderDashboardWrap(<DoctorReports />, "reports");
   }
 
   // Digital Twin Viewer
@@ -160,10 +165,15 @@ export default function DoctorPortal() {
   // Patients Management
   if (screen === "patients") {
     return renderDashboardWrap(
-      <div>
+      <div className="mx-auto max-w-6xl">
           <div className="mb-8 border-b border-[var(--border-color)] pb-6">
             <span className="caption-small font-bold uppercase tracking-wider text-[var(--accent-melanzane)]">Patient Management</span>
-            <h1 className="h2-semibold text-[var(--text-primary)] mt-1">Patient Roster</h1>
+            <h1 className="h2-semibold text-[var(--text-primary)] mt-1">Patient Roster {!patientsError && <span className="ml-2 text-sm text-muted-foreground">({patientTotal})</span>}</h1>
+            <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
+              <button className="btn-secondary px-3 py-1" disabled={patientPage <= 1 || patientsLoading} onClick={() => setPatientPage(p => p - 1)}>Previous</button>
+              <span>Page {patientPage} of {Math.max(1, Math.ceil(patientTotal / 50))}</span>
+              <button className="btn-secondary px-3 py-1" disabled={patientPage * 50 >= patientTotal || patientsLoading} onClick={() => setPatientPage(p => p + 1)}>Next</button>
+            </div>
             <p className="body-regular text-xs mt-2">Live patient records with each patient&apos;s latest assessment.</p>
           </div>
           <div className="cardio-card p-6">

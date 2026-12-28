@@ -17,7 +17,7 @@ function PatientRegister() {
     password: "",
     confirm_password: "",
     phone: "",
-    gender: "",
+    gender: "Female",
     date_of_birth: "",
   });
 
@@ -73,7 +73,7 @@ function PatientRegister() {
       password: "",
       confirm_password: "",
       phone: "",
-      gender: "",
+      gender: "Female",
       date_of_birth: "",
     });
 
