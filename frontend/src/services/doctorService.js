@@ -76,6 +76,10 @@ export function getDoctorFromStorage() {
 
 /* ── Appointments (doctor-filtered with patient info) ────────────── */
 
+export async function getDoctorAppointments(doctorId) {
+  return doctorFetch(`/appointments/doctor/${encodeURIComponent(doctorId)}`);
+}
+
 export async function getPendingAppointments() {
   return doctorFetch("/appointments/my/pending");
 }
@@ -95,8 +99,22 @@ export async function rejectAppointment(appointmentId) {
 /* ── Patients ────────────────────────────────────────────────────── */
 
 export async function getAllPatients() {
-  const result = await doctorFetch("/doctor/patients?page_size=100");
-  return result.items;
+  const first = await doctorFetch("/doctor/patients?page_size=100&page=1");
+  const items = [...(first.items || [])];
+  const pages = Math.ceil(first.total / 100);
+  for (let page = 2; page <= pages; page++) {
+    const result = await doctorFetch(`/doctor/patients?page_size=100&page=${page}`);
+    items.push(...(result.items || []));
+  }
+  return items;
+}
+
+export async function getDoctorDashboard() {
+  return doctorFetch("/doctor/dashboard");
+}
+
+export async function getPatientRegistryPage(page = 1) {
+  return doctorFetch(`/doctor/patients?page_size=50&page=${page}`);
 }
 
 export async function getDoctorPatientDetails(patientId) {

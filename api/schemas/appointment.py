@@ -57,3 +57,6 @@ class AppointmentRichResponse(AppointmentResponse):
     patient_name: str = ""
     patient_email: str = ""
     patient_pid: str = ""   # human-readable e.g. PT-001
+    doctor_name: str = ""
+    doctor_specialization: str = ""
+    doctor_hospital: str = ""

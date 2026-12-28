@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  ChevronDown, ArrowRight, CheckCircle2, Sparkles, UserPlus, 
+  ChevronDown, ArrowRight, CheckCircle2, AlertTriangle, UserPlus,
   Activity, HeartPulse, ClipboardList, BrainCircuit, FileText,
   MessageCircle, Send, X, Bot, ShieldCheck, Play, LineChart, 
   Settings, UserCheck, Stethoscope
@@ -62,8 +62,8 @@ export default function LandingPage() {
               transition={{ duration: 0.6 }}
             >
               <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-semibold text-primary shadow-sm backdrop-blur-sm cursor-default">
-                <Sparkles className="h-4 w-4" />
-                Next-Generation Medical AI Platform
+                <AlertTriangle className="h-4 w-4" />
+                Demo only · Not medically certified
               </div>
               <h1 className="mt-8 text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl text-foreground leading-[1.1]">
                 AI-Powered Heart <br className="hidden lg:block"/>
@@ -72,7 +72,7 @@ export default function LandingPage() {
                 </span>
               </h1>
               <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-xl leading-relaxed">
-                Easily understand your heart health with our advanced AI. We analyze your vitals, ECG, and echocardiogram results to give you a clear and instant risk report.
+                CardioAI is an educational demo. Its results are not certified for clinical use and should not be used for diagnosis or treatment. Consult a qualified healthcare professional for medical advice.
               </p>
               <div className="mt-10 flex flex-wrap gap-4 items-center">
                 <Link to="/get-started">
@@ -534,8 +534,8 @@ export default function LandingPage() {
           <div className="mt-16 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-medium opacity-80">
             <div>© {new Date().getFullYear()} CardioAI Platform. All rights reserved.</div>
             <div className="flex gap-6">
-              <a href="#" className="hover:text-foreground transition-colors cursor-pointer">Privacy Policy</a>
-              <a href="#" className="hover:text-foreground transition-colors cursor-pointer">Terms of Service</a>
+              <Link to="/privacy-policy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
+              <Link to="/terms-of-service" className="hover:text-foreground transition-colors">Terms of Service</Link>
             </div>
           </div>
         </Container>

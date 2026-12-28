@@ -78,7 +78,7 @@ export async function getPatientReport(predictionId) {
 }
 
 export async function getPatientPredictions(patientId) {
-  const { data } = await api.get(`/patients/${patientId}/predictions`);
+  const { data } = await api.get(`/patients/${patientId}/predictions`, { timeout: 30000 });
   return data;
 }
 
@@ -121,6 +121,11 @@ export async function emailDigitalTwinReport(report) {
 export async function getAvailableDoctors() {
   const { data } = await api.get("/doctors/");
   return data;
+}
+
+export async function getMyAppointments() {
+  const { data } = await api.get("/appointments/my", { timeout: 30000 });
+  return Array.isArray(data) ? data : [];
 }
 
 export async function bookAppointment({ doctorId, date, time, symptoms, reason }) {

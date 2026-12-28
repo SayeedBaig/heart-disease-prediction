@@ -195,14 +195,15 @@ function PatientForm({
 
           <select
             name="gender"
+            aria-label="Gender"
             value={formData.gender}
             onChange={handleChange}
             required
-            className="w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl border border-border bg-background text-foreground px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Select Gender</option>
-            <option value="Male">Male</option>
             <option value="Female">Female</option>
+            <option value="Male">Male</option>
           </select>
 
         </div>

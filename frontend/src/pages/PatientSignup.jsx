@@ -37,7 +37,7 @@ export default function PatientSignup() {
     password: "",
     confirm_password: "",
     phone: "",
-    gender: "Male",
+    gender: "Female",
     date_of_birth: "",
   });
 
@@ -175,12 +175,13 @@ export default function PatientSignup() {
                         <label className="text-xs font-semibold text-foreground">Gender <span className="text-destructive">*</span></label>
                         <Select
                           name="gender"
+                          aria-label="Gender"
                           value={formData.gender}
                           onChange={handleChange}
                           className="h-10 transition-shadow focus:ring-2 focus:ring-primary/20 cursor-pointer"
                         >
-                          <option value="Male">Male</option>
                           <option value="Female">Female</option>
+                          <option value="Male">Male</option>
                           <option value="Other">Other</option>
                         </Select>
                       </div>

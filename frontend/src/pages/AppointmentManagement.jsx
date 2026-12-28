@@ -1,27 +1,26 @@
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import Navbar from "../components/Navbar";
-import api from "../services/api";
+import { approveAppointment, rejectAppointment, getDoctorAppointments, getDoctorFromStorage } from "../services/doctorService";
 
 export default function AppointmentManagement() {
+  const doctorId = getDoctorFromStorage()?.doctor_id;
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
   const fetchAppointments = async () => {
     setLoading(true);
+    setError("");
     try {
-      const response = await api.get("/appointments");
-      setAppointments(response.data || []);
+      if (!doctorId) throw new Error("No doctor profile");
+      const items = await getDoctorAppointments(doctorId);
+      setAppointments(Array.isArray(items) ? items : []);
     } catch {
-      // Fallback mock appointments if API endpoint offline
-      setAppointments([
-        { appointment_id: 101, patient_id: "PT-84920", patient_name: "Jane Doe", preferred_date: "2026-08-01", preferred_time: "09:30", symptoms: "Mild angina on exertion", reason: "Follow-up ECG check", status: "Pending" },
-        { appointment_id: 102, patient_id: "PT-73819", patient_name: "Robert Smith", preferred_date: "2026-08-02", preferred_time: "11:00", symptoms: "Shortness of breath", reason: "Echo review", status: "Approved" },
-        { appointment_id: 103, patient_id: "PT-61928", patient_name: "Maria Garcia", preferred_date: "2026-08-03", preferred_time: "14:30", symptoms: "Palpitations", reason: "Holter monitoring inquiry", status: "Rejected" }
-      ]);
+      setAppointments([]);
+      setError("Unable to load appointment requests. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -29,43 +28,24 @@ export default function AppointmentManagement() {
 
   useEffect(() => {
     let active = true;
-    async function load() {
-      try {
-        const response = await api.get("/appointments");
-        if (active) setAppointments(response.data || []);
-      } catch {
-        if (active) {
-          setAppointments([
-            { appointment_id: 101, patient_id: "PT-84920", patient_name: "Jane Doe", preferred_date: "2026-08-01", preferred_time: "09:30", symptoms: "Mild angina on exertion", reason: "Follow-up ECG check", status: "Pending" },
-            { appointment_id: 102, patient_id: "PT-73819", patient_name: "Robert Smith", preferred_date: "2026-08-02", preferred_time: "11:00", symptoms: "Shortness of breath", reason: "Echo review", status: "Approved" },
-            { appointment_id: 103, patient_id: "PT-61928", patient_name: "Maria Garcia", preferred_date: "2026-08-03", preferred_time: "14:30", symptoms: "Palpitations", reason: "Holter monitoring inquiry", status: "Rejected" }
-          ]);
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    load();
+    const request = doctorId ? getDoctorAppointments(doctorId) : Promise.reject(new Error("No doctor profile"));
+    request.then((items) => { if (active) setAppointments(Array.isArray(items) ? items : []); })
+      .catch(() => { if (active) setError("Unable to load appointment requests. Please try again."); })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [doctorId]);
 
-  const handleApprove = async (appointmentId) => {
+  const updateAppointment = async (id, action) => {
+    setError("");
     try {
-      await api.put(`/appointments/${appointmentId}/approve`);
+      await action(id);
+      await fetchAppointments();
     } catch {
-      // local update fallback
+      setError("Unable to update this appointment. Please try again.");
     }
-    setAppointments(prev => prev.map(item => item.appointment_id === appointmentId ? { ...item, status: "Approved" } : item));
   };
-
-  const handleReject = async (appointmentId) => {
-    try {
-      await api.put(`/appointments/${appointmentId}/reject`);
-    } catch {
-      // local update fallback
-    }
-    setAppointments(prev => prev.map(item => item.appointment_id === appointmentId ? { ...item, status: "Rejected" } : item));
-  };
+  const handleApprove = (id) => updateAppointment(id, approveAppointment);
+  const handleReject = (id) => updateAppointment(id, rejectAppointment);
 
   const filteredAppointments = appointments.filter(app => {
     const nameStr = app.patient_name || app.full_name || app.name || "";
@@ -126,10 +106,11 @@ export default function AppointmentManagement() {
         </div>
 
         {/* Table */}
+        {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
         <div className="cardio-card overflow-hidden">
           {loading ? (
             <div className="p-8 text-center text-xs text-[var(--text-muted)]">Loading appointments...</div>
-          ) : filteredAppointments.length === 0 ? (
+          ) : error && appointments.length === 0 ? null : filteredAppointments.length === 0 ? (
             <div className="p-8 text-center text-xs text-[var(--text-muted)]">No appointments found matching filter.</div>
           ) : (
             <div className="overflow-x-auto">

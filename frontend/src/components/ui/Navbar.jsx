@@ -72,7 +72,7 @@ export function Navbar() {
                 Features
               </button>
               <a
-                href="https://github.com/"
+                href="https://github.com/SayeedBaig/heart-disease-prediction"
                 target="_blank"
                 rel="noreferrer"
                 className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
@@ -92,12 +92,11 @@ export function Navbar() {
             >
               {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </Button>
-            <Link to="/role-selection">
-              <Button variant="ghost" size="sm" className="cursor-pointer">Login</Button>
-            </Link>
-            <Link to="/get-started">
-              <Button size="sm" className="cursor-pointer">Get Started</Button>
-            </Link>
+            {isHome && (
+              <Link to="/role-selection">
+                <Button variant="ghost" size="sm" className="cursor-pointer">Login</Button>
+              </Link>
+            )}
           </div>
         </div>
       </Container>
